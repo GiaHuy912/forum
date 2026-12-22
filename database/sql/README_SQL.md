@@ -1,17 +1,21 @@
 # SQL Server – Diễn đàn Sinh viên (`ForumHQT`)
 
-Tài liệu & script SQL Server cho phần của **Nguyễn Thạc Gia Huy (Nhóm trưởng)** và khung **ERD 9 bảng** dùng chung cho cả nhóm 5 thành viên.
+Tài liệu SQL Server cho **ERD 9 bảng** dùng chung, phần quản lý bài viết của **Nguyễn Thạc Gia Huy (Nhóm trưởng)** và phần quản lý chuyên mục của **Vũ Huy Hoàng**.
 
 ---
 
 ## 1. Thứ tự chạy script (SSMS hoặc `sqlcmd`)
 
-Chạy theo đúng thứ tự sau để Trigger đồng bộ ngay từ lúc nạp dữ liệu mẫu:
+> **Nếu đã chạy 01 → 03 → 02 → 04**, chỉ chạy thêm **05 → 06** cho phần chuyên mục. File 01 xóa rồi tạo lại 9 bảng, nên chỉ dùng khi khởi tạo môi trường thử nghiệm mới.
+
+Khi tạo mới môi trường demo, chạy theo thứ tự sau để trigger đồng bộ ngay từ lúc nạp dữ liệu mẫu.
 
 1. `01_schema_9_tables.sql` — Tạo DB `ForumHQT` + 9 bảng + khóa ngoại + ràng buộc + index.
 2. `03_huy_ntg_objects.sql` — Tạo 5 đối tượng SQL Server của Nguyễn Thạc Gia Huy.
 3. `02_seed_data.sql` — Nạp dữ liệu mẫu tiếng Việt (3 role, 10 permission, 8 user, 5 chuyên mục, 15 bài viết, bình luận lồng nhau, báo cáo, audit log).
 4. `04_huy_ntg_test_demo.sql` — Chạy kiểm thử toàn bộ 5 đối tượng + kiểm chứng `ROLLBACK SẠCH`.
+5. [05_hoang_vh_objects.sql](05_hoang_vh_objects.sql) — Tạo hoặc cập nhật 5 đối tượng chính và thủ tục gộp chuyên mục.
+6. [06_hoang_vh_test_demo.sql](06_hoang_vh_test_demo.sql) — Kiểm thử phần chuyên mục trong một phiên mới trên dữ liệu mẫu.
 
 Ví dụ bằng `sqlcmd` (PowerShell):
 
@@ -20,6 +24,8 @@ sqlcmd -S .\SQLEXPRESS -E -C -b -f 65001 -i database\sql\01_schema_9_tables.sql
 sqlcmd -S .\SQLEXPRESS -E -C -b -f 65001 -i database\sql\03_huy_ntg_objects.sql
 sqlcmd -S .\SQLEXPRESS -E -C -b -f 65001 -i database\sql\02_seed_data.sql
 sqlcmd -S .\SQLEXPRESS -E -C -b -f 65001 -i database\sql\04_huy_ntg_test_demo.sql
+sqlcmd -S .\SQLEXPRESS -E -C -b -f 65001 -i database\sql\05_hoang_vh_objects.sql
+sqlcmd -S .\SQLEXPRESS -E -C -b -f 65001 -i database\sql\06_hoang_vh_test_demo.sql
 ```
 
 *(Lưu ý: luôn dùng `-f 65001` khi chạy bằng `sqlcmd` để giữ đúng tiếng Việt UTF-8.)*
@@ -157,3 +163,28 @@ Khi `DB_CONNECTION=sqlsrv`, `App\Services\PostDatabaseService` sẽ **tự độ
 (và để `dbo.trg_posts_sync_category_count` tự động đồng bộ `post_count`).
 
 Trên máy chưa cài `pdo_sqlsrv` cho PHP 8.5, `PostDatabaseService` tự chạy chế độ SQLite tương thích để web vẫn demo được đầy đủ giao diện & luồng nghiệp vụ.
+
+---
+
+## 6. Vũ Huy Hoàng – Quản lý chuyên mục
+
+Chạy phần này trong SSMS hoặc bằng `sqlcmd` trên SQL Server. Lệnh `php artisan migrate` khi dùng SQLite chỉ cập nhật cơ sở dữ liệu của Laravel.
+
+| Đối tượng | Chức năng |
+| --- | --- |
+| `dbo.vw_category_statistics` | Hiển thị cả chuyên mục rỗng, đếm bài, bình luận gồm cả trả lời, bài bị khóa và xác định bài mới nhất. |
+| `dbo.fn_get_category_comment_rate` | Tính số bình luận trung bình trên mỗi bài, làm tròn 2 chữ số. Trả về 0 nếu chưa có bài hoặc ID không tồn tại. |
+| `dbo.sp_create_category` | Bỏ khoảng trắng ở hai đầu tên, báo lỗi 51203 khi trùng tên và trả ID mới qua `@category_id OUTPUT`. |
+| `dbo.trg_categories_prevent_delete` | Kiểm tra trực tiếp bảng `posts`. Chỉ một chuyên mục còn bài cũng đủ chặn cả lệnh xóa nhiều dòng. |
+| `dbo.sp_tx_delete_category_safe` | Xóa chuyên mục rỗng và ghi `DELETE_CATEGORY` trong cùng giao dịch. |
+| `dbo.sp_tx_merge_categories` (phụ) | Chuyển toàn bộ bài sang đích, xóa nguồn và ghi `MERGE_CATEGORIES`. Trigger ở file 03 đồng bộ `post_count`. |
+
+### Demo trên SSMS trong 2–3 phút
+
+Mở file 06 trong cửa sổ truy vấn mới và nhấn **F5** để chạy toàn bộ. Đọc lần lượt các bảng kết quả.
+
+1. Trên dữ liệu mẫu, **Học tập** có 4 bài và 5 bình luận, trung bình **1,25** bình luận/bài. View nhóm bình luận theo bài trước khi nối bảng để mỗi bài chỉ được đếm một lần.
+2. Tạo lại **Học tập** gặp lỗi **51203**. Xóa chuyên mục này gặp lỗi **51204**. Kết quả `ROLLBACK SẠCH` xác nhận 4 bài vẫn còn và số nhật ký của chuyên mục không đổi.
+3. Xóa chuyên mục rỗng thành công. Gộp 2 bài vào đích có sẵn 1 bài để thấy 3 bài, 1 bình luận và 1 bài khóa. Kiểm tra hai dòng nhật ký trước khi hoàn tác.
+
+Cuối file 06, `open_transactions` phải bằng **0**. Các dòng thử và nhật ký tương ứng được hoàn tác. Giá trị tự tăng `IDENTITY` vẫn có thể nhảy số. Khi gọi riêng các thủ tục ngoài giao dịch thử, dữ liệu và nhật ký được lưu khi thành công.
