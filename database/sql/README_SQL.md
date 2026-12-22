@@ -200,7 +200,7 @@ Cuối file 06, `open_transactions` phải bằng **0**. Các dòng thử và nh
 <<<<<<< HEAD
 ## 7. Trần Đức Thiện – Kiểm duyệt báo cáo, Thống kê Chart.js & Khóa bài viết
 
-Chạy thêm `07_thien_td_objects.sql` và kiểm thử bằng `08_thien_td_test_demo.sql`:
+Chạy thêm `09_thien_td_objects.sql` và kiểm thử bằng `10_thien_td_test_demo.sql`:
 
 | Đối tượng | Chức năng |
 | --- | --- |

@@ -36,7 +36,7 @@ class ModerationAnalyticsService
     {
         return $this->isSqlServer()
             ? 'SQL Server (gọi trực tiếp View / Function / SP / Trigger / Transaction)'
-            : 'SQLite cục bộ (chế độ tương thích — SQL Server objects tại database/sql/07_thien_td_objects.sql)';
+            : 'SQLite cục bộ (chế độ tương thích — SQL Server objects tại database/sql/09_thien_td_objects.sql)';
     }
 
     /**

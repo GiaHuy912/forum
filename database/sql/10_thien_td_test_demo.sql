@@ -1,6 +1,6 @@
 /* =====================================================================
    HỆ QUẢN TRỊ CSDL - KIỂM THỬ & DEMO: TRẦN ĐỨC THIỆN (STT 5)
-   File: 08_thien_td_test_demo.sql
+   File: 10_thien_td_test_demo.sql
    Mô tả: Kiểm thử toàn bộ 5 đối tượng chính + 1 SP phụ trên DB ForumHQT.
           Đảm bảo an toàn dữ liệu (dùng rollback ở các ca thử nghiệm sửa/xóa).
    ===================================================================== */

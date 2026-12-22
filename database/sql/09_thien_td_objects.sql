@@ -1,6 +1,6 @@
 /* =====================================================================
    HỆ QUẢN TRỊ CSDL - PHẦN PHỤ TRÁCH: TRẦN ĐỨC THIỆN (STT 5)
-   File: 07_thien_td_objects.sql
+   File: 09_thien_td_objects.sql
    Phân hệ: Kiểm duyệt Báo cáo vi phạm (reports) + Thống kê Chart.js + Khóa bài viết
 
    ĐỐI TƯỢNG SQL SERVER PHỤ TRÁCH (5 CHÍNH + 1 PHỤ):
