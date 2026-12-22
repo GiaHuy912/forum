@@ -4,12 +4,13 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\User;
+use App\Services\PostDatabaseService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 class ForumSeeder extends Seeder
 {
-    public function run(): void
+    public function run(PostDatabaseService $service): void
     {
         // Tránh chạy 2 lần làm dữ liệu bị nhân đôi
         if (DB::table('posts')->exists()) {
@@ -265,6 +266,8 @@ class ForumSeeder extends Seeder
                 $totalComments += count($rows);
             }
         }
+
+        $service->syncCategoryPostCountsOnFallback($categoryIds);
 
         $this->command->info('Đã tạo: ' . count($users) . ' người dùng, ' . count($categoryData) . ' chuyên mục, ' . count($posts) . " bài viết, {$totalComments} bình luận.");
         $this->command->info('Đăng nhập admin: admin@test.com / password123 (các tài khoản khác cùng mật khẩu).');
