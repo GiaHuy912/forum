@@ -4,78 +4,62 @@ namespace App\Http\Controllers;
 
 use App\Models\Comment;
 use App\Models\Post;
+use App\Services\CommentDatabaseService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class CommentController extends Controller
 {
+    private const CONTENT = ['required', 'string', 'min:2', 'max:2000'];
 
-    public function store(Request $request, Post $post)
+    private const MESSAGES = [
+        'content.required' => 'Nội dung bình luận không được để trống.',
+        'content.string' => 'Nội dung bình luận phải là văn bản.',
+        'content.min' => 'Bình luận phải có ít nhất :min ký tự.',
+        'content.max' => 'Bình luận không được vượt quá :max ký tự.',
+        'parent_id.integer' => 'Bình luận cha không hợp lệ.',
+        'parent_id.between' => 'Bình luận cha không hợp lệ.',
+    ];
+
+    public function __construct(private CommentDatabaseService $comments) {}
+
+    public function store(Request $request, Post $post): RedirectResponse
     {
-        $validated = $request->validate([
-            'content' => ['required', 'string', 'min:2', 'max:2000'],
-            'parent_id' => ['nullable', 'exists:comments,id'],
-        ], [
-            'content.required' => 'Nội dung bình luận không được để trống.',
-            'content.min' => 'Bình luận phải có ít nhất :min ký tự.',
-            'content.max' => 'Bình luận không được vượt quá :max ký tự.',
-            'parent_id.exists' => 'Bình luận gốc không tồn tại.',
-        ]);
+        $data = $request->validate([
+            'content' => self::CONTENT,
+            'parent_id' => ['bail', 'nullable', 'integer', 'between:1,2147483647'],
+        ], self::MESSAGES);
 
-        if (!empty($validated['parent_id'])) {
-            $parentComment = Comment::find($validated['parent_id']);
-            if (!$parentComment || (int) $parentComment->post_id !== (int) $post->id) {
-                abort(403, 'Bình luận gốc không hợp lệ.');
-            }
-        }
+        $this->comments->add($post, $request->user()->id, $data['content'], $data['parent_id'] ?? null);
 
-        $post->comments()->create([
-            'user_id' => Auth::id(),
-            'parent_id' => $validated['parent_id'] ?? null,
-            'content' => $validated['content'],
-        ]);
-
-        return redirect()
-            ->route('posts.show', $post)
-            ->with('success', 'Đã đăng bình luận thành công!');
+        return redirect()->route('posts.show', $post)->with('success', 'Đã đăng bình luận thành công!');
     }
 
-    public function edit(Comment $comment)
+    public function edit(Comment $comment): View
     {
         Gate::authorize('update', $comment);
+        abort_unless($comment->post->status === 'active', 403, 'Bài viết không cho phép sửa bình luận.');
 
         return view('comments.edit', compact('comment'));
     }
 
-    public function update(Request $request, Comment $comment)
+    public function update(Request $request, Comment $comment): RedirectResponse
     {
         Gate::authorize('update', $comment);
+        $data = $request->validate(['content' => self::CONTENT], self::MESSAGES);
+        $this->comments->update($comment, $request->user()->id, $data['content']);
 
-        $validated = $request->validate([
-            'content' => ['required', 'string', 'min:2', 'max:2000'],
-        ], [
-            'content.required' => 'Nội dung bình luận không được để trống.',
-            'content.min' => 'Bình luận phải có ít nhất :min ký tự.',
-            'content.max' => 'Bình luận không được vượt quá :max ký tự.',
-        ]);
-
-        $comment->update($validated);
-
-        return redirect()
-            ->route('posts.show', $comment->post_id)
-            ->with('success', 'Đã cập nhật bình luận!');
+        return redirect()->route('posts.show', $comment->post_id)->with('success', 'Đã cập nhật bình luận!');
     }
 
-    public function destroy(Comment $comment)
+    public function destroy(Request $request, Comment $comment): RedirectResponse
     {
         Gate::authorize('delete', $comment);
+        $removed = $this->comments->deleteTree($comment, $request->user()->id);
 
-        $postId = $comment->post_id;
-        $comment->delete();
-
-        return redirect()
-            ->route('posts.show', $postId)
-            ->with('success', 'Đã xóa bình luận.');
+        return redirect()->route('posts.show', $comment->post_id)
+            ->with('success', $removed > 1 ? "Đã xóa cả nhánh gồm {$removed} bình luận." : 'Đã xóa bình luận.');
     }
 }

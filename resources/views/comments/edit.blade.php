@@ -27,8 +27,9 @@
                     id="content"
                     name="content"
                     rows="5"
+                    minlength="2" maxlength="2000" required
                     class="form-control @error('content') is-invalid @enderror"
-                >{{ old('content', $comment->content) }}</textarea>
+                >{{ is_string(old('content')) ? old('content') : $comment->content }}</textarea>
                 @error('content')
                     <span class="error-text">{{ $message }}</span>
                 @enderror
