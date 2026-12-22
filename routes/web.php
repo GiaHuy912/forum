@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\AdminCategoryController;
@@ -28,6 +27,12 @@ Route::prefix('admin')
 
         Route::get('/categories', [AdminCategoryController::class, 'index'])
             ->name('categories.index');
+        Route::post('/categories', [AdminCategoryController::class, 'store'])
+            ->name('categories.store');
+        Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])
+            ->whereNumber('category')->name('categories.destroy');
+        Route::post('/categories/{category}/merge', [AdminCategoryController::class, 'merge'])
+            ->whereNumber('category')->name('categories.merge');
 
         Route::get('/posts', [AdminPostController::class, 'index'])
             ->name('posts.index');
@@ -72,4 +77,3 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
-
