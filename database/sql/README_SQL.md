@@ -155,8 +155,11 @@ DB_CONNECTION=sqlsrv
 DB_HOST=127.0.0.1
 DB_PORT=1433
 DB_DATABASE=ForumHQT
-DB_USERNAME=sa
+DB_USERNAME=your_sql_login
 DB_PASSWORD=your_password
+SESSION_DRIVER=file
+CACHE_STORE=file
+QUEUE_CONNECTION=sync
 ```
 
 Khi `DB_CONNECTION=sqlsrv`, `App\Services\PostDatabaseService` sẽ **tự động** gọi trực tiếp:
@@ -166,7 +169,7 @@ Khi `DB_CONNECTION=sqlsrv`, `App\Services\PostDatabaseService` sẽ **tự độ
 - `dbo.sp_tx_transfer_post_category`
 (và để `dbo.trg_posts_sync_category_count` tự động đồng bộ `post_count`).
 
-Trên máy chưa cài `pdo_sqlsrv` cho PHP 8.5, `PostDatabaseService` tự chạy chế độ SQLite tương thích để web vẫn demo được đầy đủ giao diện & luồng nghiệp vụ.
+Nếu chọn `DB_CONNECTION=sqlite`, Laravel dùng dữ liệu riêng trong SQLite. Với `sqlsrv`, PHP cần driver phù hợp. Nếu kết nối thất bại, ứng dụng báo lỗi và không tự chuyển cơ sở dữ liệu.
 
 ---
 
@@ -182,6 +185,29 @@ Chạy phần này trong SSMS hoặc bằng `sqlcmd` trên SQL Server. Lệnh `p
 | `dbo.trg_categories_prevent_delete` | Kiểm tra trực tiếp bảng `posts`. Chỉ một chuyên mục còn bài cũng đủ chặn cả lệnh xóa nhiều dòng. |
 | `dbo.sp_tx_delete_category_safe` | Xóa chuyên mục rỗng và ghi `DELETE_CATEGORY` trong cùng giao dịch. |
 | `dbo.sp_tx_merge_categories` (phụ) | Chuyển toàn bộ bài sang đích, xóa nguồn và ghi `MERGE_CATEGORIES`. Trigger ở file 03 đồng bộ `post_count`. |
+
+### Mở trang quản trị trên Windows với SQL Server Express
+
+Khi đã chạy 01, 03, 02 và 05, có thể dùng trang chuyên mục ngay. Chạy thêm [07_huy_tq_objects.sql](07_huy_tq_objects.sql) trong SSMS nếu muốn mở bài viết và đọc bình luận. Giữ nguyên dữ liệu hiện có, không chạy lại 01. Các bảng trong `ForumHQT` do script SQL quản lý. Không chạy migration hay seeder của SQLite trên đó.
+
+Cần PHP, thư mục `vendor`, file `.env` có `APP_KEY` và `APP_ENV=local`, quyền Windows truy cập `ForumHQT` và [Microsoft ODBC Driver 17 hoặc 18](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server). Mở PowerShell tại thư mục gốc dự án.
+
+```powershell
+.\database\sql\Start-Forum.ps1 -Instance SQLEXPRESS01 -GetDriver
+```
+
+- Đổi `SQLEXPRESS01` theo tên instance trong SSMS. Script ưu tiên PHP ở `%LOCALAPPDATA%\php85`, sau đó tìm trong PATH. Các biến kết nối chỉ áp dụng cho phiên chạy. Script giữ nguyên file `.env` và dùng xác thực Windows.
+- Nếu PHP đã nạp `pdo_sqlsrv`, có thể bỏ `-GetDriver`. Tùy chọn này cho phép tải gói [Microsoft 5.14.0](https://github.com/microsoft/msphpsql/releases/tag/v5.14.0) khi thiếu driver trên PHP 8.4–8.6, kiểm tra SHA-256 và nạp DLL tạm thời. Không sửa `php.ini`.
+- Lần đầu, `php artisan forum:admin-demo` yêu cầu tự đặt mật khẩu cho `admin@test.com` nếu tài khoản còn giữ nguyên giá trị mẫu của file 02. Mật khẩu có ít nhất 10 ký tự. Những lần sau, lệnh giữ nguyên mật khẩu. Khi cấu hình `.env` thủ công, chạy lệnh này trước `php artisan serve`.
+- Mở [Đăng nhập](http://127.0.0.1:8000/login), sau đó vào [Quản lý chuyên mục](http://127.0.0.1:8000/admin/categories). Kiểm tra nhãn **SQL Server**. Bấm Ctrl+C trong PowerShell để dừng.
+
+### Demo trực tiếp trên web
+
+1. Xem số bài, bình luận, trung bình bình luận/bài, bài khóa và bài mới nhất. Mở **Đối chiếu số bài viết** để so sánh số đã lưu với số thực tế.
+2. Tạo lại **Học tập** để kiểm tra lỗi 51203. Bấm biểu tượng thùng rác của chuyên mục còn bài rồi xác nhận để kiểm tra lỗi 51204. Hai thao tác thất bại đều giữ nguyên dữ liệu.
+3. Tạo một chuyên mục thử, xóa khi còn trống rồi kiểm tra nhật ký. Khi thử gộp, dùng hai chuyên mục thử riêng. Bài viết và bình luận được giữ lại, chuyên mục nguồn bị xóa. **Thao tác thành công trên web được lưu thật.**
+
+Nếu chỉ chạy SQLite, chọn `DB_CONNECTION=sqlite`, chạy `php artisan migrate --database=sqlite` và chỉ chạy `php artisan db:seed --database=sqlite` khi cần tạo dữ liệu mẫu trên cơ sở dữ liệu trống. Mở web bằng `php artisan serve`. Tài khoản SQLite mẫu dùng `admin@test.com` và `password123`.
 
 ### Demo trên SSMS trong 2–3 phút
 
