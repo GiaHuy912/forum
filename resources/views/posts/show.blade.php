@@ -43,12 +43,24 @@
     <section class="card">
         <div class="card-header" style="margin-bottom: 14px;">
             <div>
-                <h2 class="section-title">Bình luận ({{ $post->comments->count() }})</h2>
-                <p class="section-subtitle">Trao đổi lịch sự, rõ ràng và đúng tinh thần giữ bình tĩnh.</p>
+                <h2 class="section-title">Bình luận ({{ $post->comment_count }})</h2>
+                <p class="section-subtitle">Tính cả các câu trả lời lồng nhau.</p>
             </div>
+            @if (auth()->user()?->isAdmin())
+                <span @class(['badge', 'text-bg-success' => $post->comment_count == $actualCount, 'text-bg-warning' => $post->comment_count != $actualCount])>
+                    comment_count: {{ $post->comment_count }} · Thực tế: {{ $actualCount }}
+                </span>
+            @endif
         </div>
 
-        @auth
+        @error('parent_id')
+            <p class="alert alert-danger mx-3" role="alert">{{ $message }}</p>
+        @enderror
+        @if (! $canComment)
+            <p class="alert alert-warning mx-3" role="status">
+                {{ $post->status === 'locked' ? 'Bài viết đã khóa.' : 'Bài viết đã ẩn.' }} Không thể thêm hoặc sửa bình luận.
+            </p>
+        @elseif (auth()->check())
             <form action="{{ route('comments.store', $post) }}" method="POST" style="margin-bottom: 24px;">
                 @csrf
                 <div class="form-group">
@@ -56,11 +68,14 @@
                     <textarea
                         id="content"
                         name="content"
+                        aria-describedby="comment-limits"
                         rows="3"
-                        class="form-control @error('content') is-invalid @enderror"
-                        placeholder="Chia sẻ góc nhìn của bạn một cách bình tĩnh..."
-                    >{{ old('parent_id') ? '' : old('content') }}</textarea>
-                    @if (!old('parent_id'))
+                        minlength="2" maxlength="2000" required
+                        @class(['form-control', 'is-invalid' => $errors->has('content') && !old('parent_id') && !old('editing_id')])
+                        placeholder="Chia sẻ góc nhìn của bạn..."
+                    >{{ !old('parent_id') && !old('editing_id') && is_string(old('content')) ? old('content') : '' }}</textarea>
+                    <p id="comment-limits" class="form-text mb-0">Tối đa 5 bình luận trong 60 giây trên toàn diễn đàn, kể cả trả lời. Đợi 30 giây để gửi lại cùng nội dung ở cùng vị trí.</p>
+                    @if (!old('parent_id') && !old('editing_id'))
                         @error('content')
                             <span class="error-text">{{ $message }}</span>
                         @enderror
@@ -72,11 +87,9 @@
             <div class="empty-state" style="padding: 18px; margin-bottom: 20px;">
                 Vui lòng <a href="{{ route('login') }}" style="color: #1a73e8; font-weight: 600;">đăng nhập</a> để tham gia bình luận.
             </div>
-        @endauth
+        @endif
 
-        @php
-            $rootComments = $post->comments->whereNull('parent_id');
-        @endphp
+        @php($rootComments = $commentsByParent->get('', collect()))
 
         @if ($rootComments->isEmpty())
             <div class="empty-state">
@@ -85,7 +98,7 @@
         @else
             <div class="comment-list">
                 @foreach ($rootComments as $comment)
-                    @include('posts.partials.comment', ['comment' => $comment, 'comments' => $post->comments, 'post' => $post])
+                    @include('posts.partials.comment', ['comment' => $comment, 'depth' => 0])
                 @endforeach
             </div>
         @endif

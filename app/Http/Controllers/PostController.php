@@ -3,26 +3,28 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Services\CommentDatabaseService;
 use App\Services\PostDatabaseService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class PostController extends Controller
 {
     private const MESSAGES = [
-        'title.required'   => 'Vui lòng nhập tiêu đề bài viết.',
-        'title.max'        => 'Tiêu đề không được vượt quá 255 ký tự.',
+        'title.required' => 'Vui lòng nhập tiêu đề bài viết.',
+        'title.max' => 'Tiêu đề không được vượt quá 255 ký tự.',
         'content.required' => 'Vui lòng nhập nội dung bài viết.',
-        'content.min'      => 'Nội dung bài viết phải có ít nhất 10 ký tự.',
-        'content.max'      => 'Nội dung không được vượt quá 10000 ký tự.',
+        'content.min' => 'Nội dung bài viết phải có ít nhất 10 ký tự.',
+        'content.max' => 'Nội dung không được vượt quá 10000 ký tự.',
         'category_id.required' => 'Vui lòng chọn chuyên mục.',
-        'category_id.exists'   => 'Chuyên mục không hợp lệ.',
+        'category_id.exists' => 'Chuyên mục không hợp lệ.',
     ];
 
     private const RULES = [
         'category_id' => 'required|exists:categories,id',
-        'title'   => 'required|string|max:255',
+        'title' => 'required|string|max:255',
         'content' => 'required|string|min:10|max:10000',
     ];
 
@@ -60,16 +62,15 @@ class PostController extends Controller
             ->with('success', 'Đăng bài viết thành công!');
     }
 
-    public function show(Post $post)
+    public function show(Post $post, CommentDatabaseService $comments): View
     {
-        $post->load([
-            'user',
-            'category',
-            'comments' => fn ($q) => $q->orderBy('created_at')->orderBy('id'),
-            'comments.user',
-        ]);
+        $post->load(['user', 'category']);
 
-        return view('posts.show', compact('post'));
+        return view('posts.show', [
+            'post' => $post,
+            'canComment' => $post->status === 'active',
+            ...$comments->thread($post),
+        ]);
     }
 
     public function edit(Post $post)
