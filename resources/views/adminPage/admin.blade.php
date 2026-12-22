@@ -30,6 +30,15 @@
         <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary btn-sm">
             <i class="fa-solid fa-users me-1"></i> Quản lý người dùng
         </a>
+        <a href="{{ route('admin.statistics.index') }}" class="btn btn-outline-primary btn-sm">
+            <i class="fa-solid fa-chart-column me-1"></i> Thống kê &amp; Uy tín
+        </a>
+        <a href="{{ route('admin.reports.index') }}" class="btn btn-outline-danger btn-sm">
+            <i class="fa-solid fa-flag me-1"></i> Báo cáo vi phạm
+        </a>
+        <a href="{{ route('admin.audit-logs.index') }}" class="btn btn-outline-dark btn-sm">
+            <i class="fa-solid fa-clock-rotate-left me-1"></i> Nhật ký hệ thống
+        </a>
     </div>
 
     {{-- Bộ lọc tìm kiếm (sp_search_posts) --}}
@@ -135,6 +144,16 @@
                                 >
                                     <i class="fa-solid fa-right-left"></i> Chuyển CM
                                 </button>
+                                <form action="{{ route('admin.posts.toggle-lock', $post->id) }}"
+                                      method="POST"
+                                      class="d-inline">
+                                    @csrf
+                                    <button type="submit"
+                                            class="btn btn-sm {{ ($post->status ?? 'active') === 'locked' ? 'btn-outline-success' : 'btn-outline-warning' }}"
+                                            title="{{ ($post->status ?? 'active') === 'locked' ? 'Mở khóa bài viết' : 'Khóa bài viết (Trigger audit_logs)' }}">
+                                        <i class="fa-solid {{ ($post->status ?? 'active') === 'locked' ? 'fa-lock-open' : 'fa-lock' }}"></i>
+                                    </button>
+                                </form>
                                 <a href="{{ route('posts.show', $post->id) }}" class="btn btn-sm btn-outline-secondary" title="Xem bài viết">
                                     <i class="fa-solid fa-eye"></i>
                                 </a>

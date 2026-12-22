@@ -3,6 +3,7 @@
 
 use App\Http\Controllers\AdminCategoryController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminModerationController;
 use App\Http\Controllers\AdminPostController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\CommentController;
@@ -42,6 +43,24 @@ Route::prefix('admin')
 
         Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])
             ->name('users.destroy');
+
+        Route::get('/statistics', [AdminModerationController::class, 'statistics'])
+            ->name('statistics.index');
+
+        Route::get('/reports', [AdminModerationController::class, 'reports'])
+            ->name('reports.index');
+
+        Route::post('/reports/resolve', [AdminModerationController::class, 'resolveReport'])
+            ->name('reports.resolve');
+
+        Route::post('/posts/{post}/toggle-lock', [AdminModerationController::class, 'togglePostLock'])
+            ->name('posts.toggle-lock');
+
+        Route::post('/posts/lock-old', [AdminModerationController::class, 'lockOldPosts'])
+            ->name('posts.lock-old');
+
+        Route::get('/audit-logs', [AdminModerationController::class, 'auditLogs'])
+            ->name('audit-logs.index');
     });
 
 Route::middleware('auth')->group(function () {
