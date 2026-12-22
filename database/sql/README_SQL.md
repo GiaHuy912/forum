@@ -17,9 +17,7 @@ Khi tạo mới môi trường demo, chạy theo thứ tự sau để trigger đ
 5. [05_hoang_vh_objects.sql](05_hoang_vh_objects.sql) — Tạo hoặc cập nhật 5 đối tượng chính và thủ tục gộp chuyên mục.
 6. [06_hoang_vh_test_demo.sql](06_hoang_vh_test_demo.sql) — Kiểm thử phần chuyên mục trong một phiên mới trên dữ liệu mẫu.
 7. [07_huy_tq_objects.sql](07_huy_tq_objects.sql) — Tạo hoặc cập nhật 5 đối tượng chính và trigger phụ cho bình luận.
-8. [08_huy_tq_test_demo.sql](08_huy_tq_test_demo.sql) — Demo đăng, trả lời, chống spam, xóa nhánh và gây lỗi khi ghi nhật ký để kiểm tra hoàn tác.
-
-**Thử riêng hai phiên SSMS:** mở [08a – phiên A](08a_huy_tq_session_A.sql) và [08b – phiên B](08b_huy_tq_session_B.sql) trong hai kết nối, nhấn F5 theo thứ tự **A → B → A → B**. Không chạy nối tiếp hai file này trong một phiên `sqlcmd`.
+8. [08_huy_tq_test_demo.sql](08_huy_tq_test_demo.sql) — Demo bình luận, xóa nhánh, hoàn tác và chống spam trong một cửa sổ SSMS.
 
 Ví dụ bằng `sqlcmd` (PowerShell):
 
@@ -197,7 +195,6 @@ Cuối file 06, `open_transactions` phải bằng **0**. Các dòng thử và nh
 
 ---
 
-<<<<<<< HEAD
 ## 7. Trần Đức Thiện – Kiểm duyệt báo cáo, Thống kê Chart.js & Khóa bài viết
 
 Chạy thêm `09_thien_td_objects.sql` và kiểm thử bằng `10_thien_td_test_demo.sql`:
@@ -210,77 +207,33 @@ Chạy thêm `09_thien_td_objects.sql` và kiểm thử bằng `10_thien_td_test
 | `dbo.trg_posts_audit_update_log` | Trigger `AFTER UPDATE` trên `posts`: tự ghi giá trị cũ → mới vào `audit_logs`. |
 | `dbo.sp_tx_resolve_report` | Transaction duyệt/từ chối báo cáo: khóa bài, trừ uy tín tác giả, ghi `audit_logs` nguyên tử (lỗi → `ROLLBACK`). |
 | `dbo.sp_tx_lock_old_posts` (phụ) | Transaction khóa hàng loạt bài viết cũ hơn N ngày. |
-=======
-## 7. Trịnh Quang Huy – Bình luận lồng nhau, đồng bộ đếm và chống spam
 
-Với `ForumHQT` đã có dữ liệu mẫu, chạy [07](07_huy_tq_objects.sql) rồi mở [08](08_huy_tq_test_demo.sql) trong cửa sổ SSMS mới, nhấn **F5**. Không chạy lại 01. File 07 cập nhật đối tượng và bổ sung hai chỉ mục, không tạo thêm bảng nghiệp vụ. Với instance mặc định `MSSQLSERVER`, chạy từ thư mục gốc:
+---
 
-```powershell
-sqlcmd -S . -E -C -b -f 65001 -d ForumHQT -i database\sql\07_huy_tq_objects.sql
-sqlcmd -S . -E -C -b -f 65001 -d ForumHQT -i database\sql\08_huy_tq_test_demo.sql
-```
+## 8. Trịnh Quang Huy – Bình luận lồng nhau, đồng bộ đếm và chống spam
 
-Dùng SQL Server 2017 trở lên. Chạy thử trên cơ sở dữ liệu demo, không có giao dịch mở. File 08 cần quyền tạo trigger trên `audit_logs` để gây lỗi có kiểm soát. Không có công tắc gây lỗi trong thủ tục thật.
+Trên `ForumHQT` đã có dữ liệu mẫu, chỉ cần **một cửa sổ SSMS**. Chạy [07_huy_tq_objects.sql](07_huy_tq_objects.sql) để cài các đối tượng, sau đó mở [08_huy_tq_test_demo.sql](08_huy_tq_test_demo.sql) và nhấn **F5**. Nếu đã cài 07 thì chỉ cần chạy 08. Không chạy lại 01 vì sẽ mất dữ liệu.
 
-| Loại | Đối tượng | Chức năng |
-| --- | --- | --- |
-| View | `dbo.vw_comment_details` | Hiện tác giả, bài viết, nội dung và tác giả bình luận cha. Bình luận gốc có `parent_id` bằng `NULL`. |
-| Function | `dbo.fn_count_post_comments` | Đếm theo `post_id` ở mọi cấp, kể cả trả lời của trả lời. Trả 0 khi không có bình luận. |
-| Stored Procedure | `dbo.sp_add_comment` | Khóa tài khoản rồi bài và bình luận cha trong giao dịch. Kiểm tra trạng thái, cha cùng bài và nội dung 2–2000 ký tự. Trả ID qua `@comment_id OUTPUT`. |
-| Trigger | `dbo.trg_comments_validate_and_sync` | Chặn bài khóa/ẩn, trả lời chéo bài, vòng lặp, gửi trùng và vượt giới hạn. Ghi `CREATE_COMMENT` và đồng bộ `posts.comment_count`, kể cả lệnh nhiều dòng. |
-| Trigger phụ | `dbo.trg_comments_audit_update` | Ghi `UPDATE_COMMENT` với nội dung cũ và mới khi thực sự thay đổi. Người sửa lấy từ `SESSION_CONTEXT(N'actor_user_id')`, để `NULL` nếu chưa khai báo. |
-| Transaction | `dbo.sp_tx_delete_comment_tree` | CTE đệ quy lấy nhánh, giữ báo cáo, xóa trong một lệnh, ghi `DELETE_COMMENT_TREE` và trả `@deleted_count OUTPUT`. Nếu lỗi, hoàn tác giao dịch. |
-
-### Quy tắc chống spam
-
-- **5 lượt trong 60 giây trượt cho mỗi tài khoản** trên toàn diễn đàn, gồm cả bình luận gốc và trả lời. Không đặt lại theo phút đồng hồ. Gửi lần 6 bị chặn với mã **51309**. Xóa không hoàn lại lượt. Sửa hoặc gửi thất bại không tính thêm lượt.
-- **30 giây cho nội dung trùng** với bình luận đang có của cùng tác giả, trên cùng bài và cùng `parent_id` (kể cả hai giá trị `NULL`). Sau khi bỏ khoảng trắng hai đầu, so sánh có phân biệt hoa thường. Mã lỗi **51307**.
-- Đúng mốc 30 hoặc 60 giây, lượt cũ hết hạn. Nếu vướng cả hai, thông báo theo thời gian chờ lâu hơn. Ví dụ: lượt lâu nhất trong 5 lượt vừa gửi cách đây 40 giây thì chờ thêm **20 giây**, không phải 60. Trên SQL Server, `ERROR_STATE()` mang số giây cho lần gửi đơn lẻ. Một lệnh có hơn 5 dòng của cùng tác giả phải tách nhỏ.
-- Nhật ký `CREATE_COMMENT` giữ tác giả, ID và giờ gửi, không lưu bản sao nội dung. Chỉ mục theo người và thời gian hỗ trợ kiểm tra nhanh. `DELETE_COMMENT_TREE` giữ số dòng xóa và trên SQL Server còn lưu các liên kết báo cáo cũ.
-
-### Demo trên web Laravel
-
-Trong thư mục gốc, với `DB_CONNECTION=sqlite`, chạy:
-
-```powershell
-php artisan migrate
-php artisan db:seed --class=ForumSeeder
-php artisan db:seed --class=CommentDemoSeeder
-php artisan serve
-```
-
-`ForumSeeder` tạo tài khoản mẫu trên cơ sở dữ liệu mới. Nếu đã có tài khoản mẫu, bỏ qua dòng này. `CommentDemoSeeder` in ra đường dẫn của **bài mở** và **bài khóa**; chạy lại không nhân đôi dữ liệu. Đăng nhập bằng tài khoản quản trị mẫu để xem `comment_count` bên cạnh số thực tế.
-
-1. Mở **Thảo luận: cách ôn thi SQL Server**. Ban đầu có 4 bình luận: một nhánh 3 cấp và một bình luận riêng. Đăng bình luận mới, bấm **Trả lời** rồi trả lời tiếp. Gửi trùng vào cùng bình luận cha để xem số giây phải chờ. Thử nội dung khác sau khi đã gửi đủ 5 lượt trong 60 giây; bản nháp vẫn nằm ở đúng ô trả lời. Dữ liệu mẫu vừa thêm cũng có thể nằm trong cửa sổ 60 giây.
-2. Mở **Đã chốt danh sách nhóm thực hành CSDL**. Trang báo đã khóa, không hiển thị ô nhập. Chạy mục 2 của bản demo SQL bằng cách thực thi toàn bộ file 08 để chứng minh trigger chặn lệnh ghi trực tiếp.
-3. Trên bài mở, chọn **Xóa cả nhánh** ở bình luận gốc vừa tạo. Xác nhận số bình luận giảm đúng số dòng vừa xóa và nhánh khác vẫn còn. Các thao tác trên web được lưu, khác với file 08 tự hoàn tác.
-
-SQLite dùng `CommentDatabaseService` để kiểm tra giới hạn, trigger để ghi lượt gửi và đồng bộ đếm, khóa ngoại `ON DELETE CASCADE` để xóa nhánh. Chạy `php artisan test --compact --filter=CommentControllerTest` để thử các mốc thời gian và lỗi ghi nhật ký trên SQLite trong bộ nhớ. SQLite không có bảng `reports` của `ForumHQT`.
-
-Khi kết nối `sqlsrv` đã được cấu hình, `CommentDatabaseService` đọc view và hàm đếm, gọi hai thủ tục trong file 07 và để trigger SQL Server kiểm tra dữ liệu, đồng bộ đếm, ghi nhật ký. Hai cơ sở dữ liệu **không tự đồng bộ**. `php artisan migrate` trên SQLite không cài T-SQL. Không chạy các migration SQLite lên `ForumHQT`.
-
-### Demo 2–3 phút trên dữ liệu mẫu SQL Server
-
-1. **Đăng và trả lời:** Xem ba dòng gốc → con → cháu trong view. `after_add` phải tăng 3 so với `before_add` và bằng `actual_count`. Script còn kiểm tra nhật ký sửa hai dòng và chuyển cả nhánh sang bài khác để đối chiếu hai bộ đếm trước khi hoàn tác.
-2. **Thử bài khóa:** Ghi trực tiếp hai dòng trên một bài mở và một bài khóa, không gọi thủ tục. Trigger báo **51302**, cả hai dòng đều không được lưu.
-3. **Xóa nhánh:** Xóa một gốc có hai con và một cháu. `deleted_count = 4`, số đếm trở về ban đầu và `unaffected_comment_id` vẫn còn. Khóa ngoại `NO ACTION` không cần đổi sang `CASCADE`. Báo cáo của cháu được giữ lại, gắn với bài viết và lưu liên kết cũ trong `old_value.report_links` của nhật ký. Script quay về điểm lưu trước khi xóa để kiểm tra cả nhánh, bộ đếm và liên kết báo cáo được khôi phục.
-4. **Lỗi giữa giao dịch:** sau khi khôi phục nhánh ở bước 3, xóa lại. Trigger thử chỉ phát lỗi **51820** ở lần ghi nhật ký khi 4 dòng đã biến mất, bộ đếm đã giảm và báo cáo đã chuyển về bài. `CATCH` trong thủ tục khôi phục điểm lưu khi giao dịch còn cho phép. Trước khi dọn dữ liệu thử, đối chiếu `before_delete = restored_count = actual_count`, `restored_report_target` là ID cháu và `delete_logs = 0`. Cuối cùng hoàn tác giao dịch ngoài để bỏ cả trigger thử. Khi `XACT_STATE() = -1` phải hoàn tác toàn bộ, không thể quay về điểm lưu hay `COMMIT`.
-5. **Chống spam:** đọc `wait_seconds` ở **51307** và **51309**. File 08 dời thời điểm của riêng dòng thử để minh họa thời gian còn lại, kiểm tra lệnh nhiều dòng và đúng hai mốc hết hạn, không cần chờ một phút.
-
-Các lỗi dự kiến khác: **51304** (cha khác bài), **51306** (vòng lặp), **51308** (ID xóa không tồn tại). Kết thúc phải thấy `ĐẠT – ROLLBACK SẠCH`, `open_transactions = 0` và `transaction_state = 0`. Các dòng thử được hoàn tác; giá trị `IDENTITY` vẫn có thể nhảy số.
-
-### Hai phiên SSMS: xóa nhánh trong lúc có người trả lời
-
-Mở [08a_huy_tq_session_A.sql](08a_huy_tq_session_A.sql) và [08b_huy_tq_session_B.sql](08b_huy_tq_session_B.sql) trong **hai cửa sổ truy vấn mới**, cùng instance. Dùng chế độ giao dịch mặc định, chỉ chạy một cặp demo tại một thời điểm. Không cần sửa ID hoặc bôi đen từng đoạn. Giữ nguyên hai kết nối trong cả bốn lượt.
-
-| Nhấn F5 | Điều cần quan sát |
+| Đối tượng | Chức năng |
 | --- | --- |
-| **A lần 1** | Xóa nhánh có con nhưng chưa chốt giao dịch. `open_transactions = 1` ở **bước này** là chủ ý. |
-| **B lần 1** | Trả lời đúng `root_id` mà A đang xóa. B chờ khóa khoảng 2 giây rồi nhận **1222**. `session_a` khác `session_b`. B tự hoàn tác và khôi phục `LOCK_TIMEOUT`. |
-| **A lần 2** | Hoàn tác thao tác xóa và nhả khóa. Kiểm tra gốc, con, số đếm và nhật ký. |
-| **B lần 2** | Trả lời thành công. `with_reply = before_count + 1`. Sau khi tự hoàn tác: `after_rollback = before_count`, `orphans = 0`, `open_transactions = 0`. |
+| `vw_comment_details` | Hiển thị bình luận, tác giả, bài viết và bình luận cha. |
+| `fn_count_post_comments` | Đếm tất cả bình luận của một bài, kể cả trả lời lồng nhau. |
+| `sp_add_comment` | Kiểm tra tài khoản, bài mở, nội dung và bình luận cha; trả ID mới. |
+| `trg_comments_validate_and_sync` | Chặn bài khóa, trả lời sai bài, vòng lặp và spam; đồng bộ `comment_count`. |
+| `sp_tx_delete_comment_tree` | Dùng CTE đệ quy để xóa cả nhánh, giữ báo cáo và ghi nhật ký trong cùng giao dịch. |
+| `trg_comments_audit_update` (phụ) | Ghi nội dung cũ và mới khi sửa bình luận. |
 
-Đây là kịch bản **A hoàn tác**, không phải A xóa vĩnh viễn. Trên dữ liệu gốc, A thấy số lượng từ 3 xuống 1, còn B sau khi nhả khóa thấy 3 → 4 → 3. ID giữa hai phiên được truyền qua bảng tạm `##huy_tq_reply_target`, không thêm bảng vào ERD.
+### Demo SQL Server trong 2–3 phút
 
-> Nếu dừng giữa chừng, trong **cửa sổ A dành riêng cho demo** chạy `IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;` rồi đóng cả hai kết nối để bỏ bảng tạm. **Không `COMMIT`**, vì A đang thử xóa trên nhánh có sẵn của dữ liệu mẫu.
->>>>>>> origin/main
+1. **Đăng và trả lời:** tạo gốc → con → cháu. `after_add` tăng 3 và bằng `actual_count`.
+2. **Xóa cả nhánh:** lưu điểm `before_delete`, xóa 3 bình luận. `after_delete` trở về số ban đầu. Báo cáo của cháu được chuyển về bài viết.
+3. **Hoàn tác:** sau khi thủ tục xóa xong, script giả lập lỗi trước khi giao dịch ngoài được chốt. `CATCH` quay lại điểm lưu: 3 bình luận, bộ đếm và liên kết báo cáo được khôi phục; nhật ký xóa cũng được hoàn tác. Trên dữ liệu mẫu, bộ đếm lần lượt là **3 → 6 → 3 → 6**. Lệnh `ROLLBACK` cuối dọn dữ liệu thử, đưa bộ đếm về **3**.
+4. **Kiểm tra trigger:** các lỗi dự kiến là **51302** (bài khóa), **51307** (gửi trùng trong 30 giây) và **51309** (lượt thứ 6 trong 60 giây). Kết thúc phải thấy `ĐẠT – ROLLBACK SẠCH` và `open_transactions = 0`. Giá trị `IDENTITY` có thể nhảy số.
+
+### Demo web Laravel với SQLite
+
+Từ thư mục gốc chạy `php artisan migrate`. Chỉ chạy `php artisan db:seed --class=ForumSeeder` nếu chưa có tài khoản mẫu. Sau đó chạy `php artisan db:seed --class=CommentDemoSeeder` để lấy đường dẫn bài mở và bài khóa, rồi `php artisan serve`.
+
+- Trên bài mở, thử trả lời nhiều cấp và xóa một nhánh. Đăng nhập bằng quản trị viên mẫu để đối chiếu số đếm. Bài khóa không hiện ô nhập.
+- Mỗi tài khoản được gửi tối đa 5 bình luận trong 60 giây gần nhất, tính cả trả lời trên mọi bài. Sửa hoặc gửi thất bại không tính lượt; xóa không trả lại lượt. Cùng tác giả, bài, bình luận cha và nội dung thì phải chờ 30 giây. Web báo số giây còn chờ.
+- Thao tác trên web được lưu. SQLite và SQL Server là hai cơ sở dữ liệu riêng. Kiểm thử web bằng `php artisan test --compact --filter=CommentControllerTest`.
