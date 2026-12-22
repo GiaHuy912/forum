@@ -185,11 +185,27 @@
                                            padding: 6px;
                                            box-shadow: 0 8px 24px rgba(220, 53, 69, 0.25);">
                                     <li>
+                                        <a class="dropdown-item" href="{{ route('admin.dashboard') }}"
+                                           style="font-weight: 600; color: #b02a37; border-radius: 8px;"
+                                           onmouseover="this.style.background='#dc3545'; this.style.color='#fff';"
+                                           onmouseout="this.style.background=''; this.style.color='#b02a37';">
+                                            <i class="fa-solid fa-gauge-high"></i> Tổng quan quản trị
+                                        </a>
+                                    </li>
+                                    <li>
                                         <a class="dropdown-item" href="{{ route('admin.posts.index') }}"
                                            style="font-weight: 600; color: #b02a37; border-radius: 8px;"
                                            onmouseover="this.style.background='#dc3545'; this.style.color='#fff';"
                                            onmouseout="this.style.background=''; this.style.color='#b02a37';">
                                             <i class="fa-solid fa-file-lines"></i> Quản lý bài viết
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{{ route('admin.categories.index') }}"
+                                           style="font-weight: 600; color: #b02a37; border-radius: 8px;"
+                                           onmouseover="this.style.background='#dc3545'; this.style.color='#fff';"
+                                           onmouseout="this.style.background=''; this.style.color='#b02a37';">
+                                            <i class="fa-solid fa-folder-tree"></i> Chuyên mục (post_count)
                                         </a>
                                     </li>
                                     <li>

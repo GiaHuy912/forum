@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Services\PostDatabaseService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -48,11 +49,12 @@ class PostController extends Controller
         return view('posts.create');
     }
 
-    public function store(Request $request)
+    public function store(Request $request, PostDatabaseService $postService)
     {
         $validated = $request->validate(self::RULES, self::MESSAGES);
 
         $post = Post::create($validated + ['user_id' => Auth::id()]);
+        $postService->syncCategoryPostCountsOnFallback([$post->category_id]);
 
         return redirect()->route('posts.show', $post)
             ->with('success', 'Đăng bài viết thành công!');
@@ -77,21 +79,25 @@ class PostController extends Controller
         return view('posts.edit', compact('post'));
     }
 
-    public function update(Request $request, Post $post)
+    public function update(Request $request, Post $post, PostDatabaseService $postService)
     {
         Gate::authorize('update', $post);
 
+        $oldCategoryId = $post->category_id ? (int) $post->category_id : null;
         $post->update($request->validate(self::RULES, self::MESSAGES));
+        $postService->syncCategoryPostCountsOnFallback([$oldCategoryId, $post->category_id]);
 
         return redirect()->route('posts.show', $post)
             ->with('success', 'Cập nhật bài viết thành công!');
     }
 
-    public function destroy(Post $post)
+    public function destroy(Post $post, PostDatabaseService $postService)
     {
-         Gate::authorize('delete', $post);
+        Gate::authorize('delete', $post);
 
+        $oldCategoryId = $post->category_id ? (int) $post->category_id : null;
         $post->delete();
+        $postService->syncCategoryPostCountsOnFallback([$oldCategoryId]);
 
         return redirect()->route('posts.index')
             ->with('success', 'Đã xóa bài viết thành công!');

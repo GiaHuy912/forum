@@ -14,6 +14,8 @@ class Post extends Model
         'category_id',
         'title',
         'content',
+        'status',
+        'comment_count',
     ];
 
     /**

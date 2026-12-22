@@ -1,6 +1,8 @@
 
 <?php
 
+use App\Http\Controllers\AdminCategoryController;
+use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminPostController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\CommentController;
@@ -20,8 +22,17 @@ Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'admin'])
     ->group(function () {
+        Route::get('/', [AdminDashboardController::class, 'index'])
+            ->name('dashboard');
+
+        Route::get('/categories', [AdminCategoryController::class, 'index'])
+            ->name('categories.index');
+
         Route::get('/posts', [AdminPostController::class, 'index'])
             ->name('posts.index');
+
+        Route::post('/posts/{post}/transfer-category', [AdminPostController::class, 'transferCategory'])
+            ->name('posts.transfer');
 
         Route::delete('/posts/{post}', [AdminPostController::class, 'destroy'])
             ->name('posts.destroy');
