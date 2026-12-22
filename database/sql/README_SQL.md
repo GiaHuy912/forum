@@ -197,6 +197,20 @@ Cuối file 06, `open_transactions` phải bằng **0**. Các dòng thử và nh
 
 ---
 
+<<<<<<< HEAD
+## 7. Trần Đức Thiện – Kiểm duyệt báo cáo, Thống kê Chart.js & Khóa bài viết
+
+Chạy thêm `07_thien_td_objects.sql` và kiểm thử bằng `08_thien_td_test_demo.sql`:
+
+| Đối tượng | Chức năng |
+| --- | --- |
+| `dbo.fn_calc_user_reputation` | Tính điểm uy tín: `(bài × 5) + (bình luận × 2) − (vi phạm đã duyệt × 10)`, tối thiểu 0. |
+| `dbo.vw_user_activity_ranking` | Xếp hạng thành viên theo bài viết, bình luận, vi phạm và điểm uy tín. |
+| `dbo.sp_get_forum_dashboard_report` | Trả về 2 tập dữ liệu (theo chuyên mục & theo tháng) phục vụ biểu đồ Chart.js. |
+| `dbo.trg_posts_audit_update_log` | Trigger `AFTER UPDATE` trên `posts`: tự ghi giá trị cũ → mới vào `audit_logs`. |
+| `dbo.sp_tx_resolve_report` | Transaction duyệt/từ chối báo cáo: khóa bài, trừ uy tín tác giả, ghi `audit_logs` nguyên tử (lỗi → `ROLLBACK`). |
+| `dbo.sp_tx_lock_old_posts` (phụ) | Transaction khóa hàng loạt bài viết cũ hơn N ngày. |
+=======
 ## 7. Trịnh Quang Huy – Bình luận lồng nhau, đồng bộ đếm và chống spam
 
 Với `ForumHQT` đã có dữ liệu mẫu, chạy [07](07_huy_tq_objects.sql) rồi mở [08](08_huy_tq_test_demo.sql) trong cửa sổ SSMS mới, nhấn **F5**. Không chạy lại 01. File 07 cập nhật đối tượng và bổ sung hai chỉ mục, không tạo thêm bảng nghiệp vụ. Với instance mặc định `MSSQLSERVER`, chạy từ thư mục gốc:
@@ -269,3 +283,4 @@ Mở [08a_huy_tq_session_A.sql](08a_huy_tq_session_A.sql) và [08b_huy_tq_sessio
 Đây là kịch bản **A hoàn tác**, không phải A xóa vĩnh viễn. Trên dữ liệu gốc, A thấy số lượng từ 3 xuống 1, còn B sau khi nhả khóa thấy 3 → 4 → 3. ID giữa hai phiên được truyền qua bảng tạm `##huy_tq_reply_target`, không thêm bảng vào ERD.
 
 > Nếu dừng giữa chừng, trong **cửa sổ A dành riêng cho demo** chạy `IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;` rồi đóng cả hai kết nối để bỏ bảng tạm. **Không `COMMIT`**, vì A đang thử xóa trên nhánh có sẵn của dữ liệu mẫu.
+>>>>>>> origin/main

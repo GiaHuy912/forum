@@ -30,6 +30,15 @@
         <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary btn-sm">
             <i class="fa-solid fa-users me-1"></i> Quản lý người dùng
         </a>
+        <a href="{{ route('admin.statistics.index') }}" class="btn btn-outline-primary btn-sm">
+            <i class="fa-solid fa-chart-column me-1"></i> Thống kê &amp; Uy tín
+        </a>
+        <a href="{{ route('admin.reports.index') }}" class="btn btn-outline-danger btn-sm">
+            <i class="fa-solid fa-flag me-1"></i> Báo cáo vi phạm
+        </a>
+        <a href="{{ route('admin.audit-logs.index') }}" class="btn btn-outline-dark btn-sm">
+            <i class="fa-solid fa-clock-rotate-left me-1"></i> Nhật ký hệ thống
+        </a>
     </div>
 
     {{-- Thẻ thống kê KPI --}}
