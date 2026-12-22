@@ -22,9 +22,11 @@
         <div class="post-detail-content">{!! nl2br(e($post->content)) !!}</div>
 
         @auth
-            @can('update', $post)
+            @canany(['update', 'delete'], $post)
                 <div class="post-actions">
-                    <a href="{{ route('posts.edit', $post) }}" class="btn btn-outline">Chỉnh sửa bài viết</a>
+                    @can('update', $post)
+                        <a href="{{ route('posts.edit', $post) }}" class="btn btn-outline">Chỉnh sửa bài viết</a>
+                    @endcan
 
                     @can('delete', $post)
                         <form action="{{ route('posts.destroy', $post) }}" method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn xóa bài viết này không?');">
@@ -34,7 +36,7 @@
                         </form>
                     @endcan
                 </div>
-            @endcan
+            @endcanany
         @endauth
     </article>
 
@@ -101,6 +103,8 @@
             const contentDiv = document.getElementById('comment-content-' + commentId);
             const editForm = document.getElementById('edit-form-' + commentId);
             const actionsDiv = document.getElementById('comment-actions-' + commentId);
+
+            if (!contentDiv || !editForm) return;
 
             if (editForm.style.display === 'none' || editForm.style.display === '') {
                 editForm.style.display = 'block';

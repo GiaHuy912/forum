@@ -14,7 +14,6 @@ class Post extends Model
         'category_id',
         'title',
         'content',
-        'category_id',
     ];
 
     /**
@@ -35,6 +34,6 @@ class Post extends Model
 
     public function category()
     {
-    return $this->belongsTo(Category::class);
+        return $this->belongsTo(Category::class);
     }
 }

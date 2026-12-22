@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Quản lý người dùng')
+
 @section('content')
     <h1>Quản lý người dùng</h1>
 
@@ -21,7 +23,7 @@
                     <td>{{ $user->email }}</td>
                     <td>{{ $user->role }}</td>
                     <td>
-                        @if ($user->id !== auth()->id())
+                        @if ((int) $user->id !== (int) auth()->id())
                             <form action="{{ route('admin.users.destroy', $user) }}"
                                   method="POST"
                                   style="display: inline;"
@@ -42,7 +44,7 @@
             @endforelse
         </tbody>
     </table>
-    <a href="/admin/posts">Chuyển sang trang quản lý bài viết</a>
+    <a href="{{ route('admin.posts.index') }}">Chuyển sang trang quản lý bài viết</a>
 
     {{ $users->links() }}
 @endsection

@@ -19,7 +19,7 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ url('/register') }}">
+                <form method="POST" action="{{ route('register.store') }}">
                     @csrf
                     <div class="mb-3">
                         <label class="form-label">Tên hiển thị</label>

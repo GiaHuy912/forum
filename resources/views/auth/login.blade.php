@@ -19,7 +19,7 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ url('/login') }}">
+                <form method="POST" action="{{ route('login.store') }}">
                     @csrf
                     <div class="mb-3">
                         <label class="form-label">Email</label>
@@ -32,7 +32,7 @@
                     </div>
 
                     <div class="mb-3 form-check">
-                        <input type="checkbox" name="remember" class="form-check-input" id="remember">
+                        <input type="checkbox" name="remember" class="form-check-input" id="remember" @checked(old('remember'))>
                         <label class="form-check-label" for="remember">Ghi nhớ đăng nhập</label>
                     </div>
 

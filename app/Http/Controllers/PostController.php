@@ -28,11 +28,14 @@ class PostController extends Controller
     public function index(Request $request)
     {
         $search = trim((string) $request->input('search'));
+        $categoryId = $request->filled('category') && ctype_digit((string) $request->input('category'))
+            ? (int) $request->input('category')
+            : null;
 
-        $posts = Post::with('user')
+        $posts = Post::with(['user', 'category'])
             ->withCount('comments')
             ->when($search !== '', fn ($q) => $q->where('title', 'like', "%{$search}%"))
-             ->when($request->category, fn ($q, $c) => $q->where('category_id', $c))
+            ->when($categoryId !== null, fn ($q) => $q->where('category_id', $categoryId))
             ->latest()
             ->paginate(10)
             ->withQueryString();
@@ -57,7 +60,12 @@ class PostController extends Controller
 
     public function show(Post $post)
     {
-        $post->load(['user', 'category', 'comments.user']);
+        $post->load([
+            'user',
+            'category',
+            'comments' => fn ($q) => $q->orderBy('created_at')->orderBy('id'),
+            'comments.user',
+        ]);
 
         return view('posts.show', compact('post'));
     }

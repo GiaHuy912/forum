@@ -31,14 +31,14 @@
                 <button type="button" onclick="toggleEditForm({{ $comment->id }})" style="background: none; border: none; color: #1a73e8; cursor: pointer; padding: 0; font-size: 0.85rem;">
                     Sửa
                 </button>
+            @endcan
 
-                @can('delete', $comment)
-                    <form action="{{ route('comments.destroy', $comment) }}" method="POST" onsubmit="return confirm('Xóa bình luận này?');" style="display: inline;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" style="background: none; border: none; color: #d93025; cursor: pointer; padding: 0; font-size: 0.85rem;">Xóa</button>
-                    </form>
-                @endcan
+            @can('delete', $comment)
+                <form action="{{ route('comments.destroy', $comment) }}" method="POST" onsubmit="return confirm('Xóa bình luận này?');" style="display: inline;">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" style="background: none; border: none; color: #d93025; cursor: pointer; padding: 0; font-size: 0.85rem;">Xóa</button>
+                </form>
             @endcan
         </div>
 

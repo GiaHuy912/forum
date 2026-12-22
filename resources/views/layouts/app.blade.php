@@ -154,74 +154,75 @@
                             <a class="nav-link {{ request()->routeIs('posts.index') && !request('category') ? 'active' : '' }}"
                             href="{{ route('posts.index') }}">Trang chủ</a>
                         </li>
-                        @foreach (\App\Models\Category::orderBy('id')->get() as $category)
+                        @foreach ($navCategories as $category)
                             <li class="nav-item">
-                                <a class="nav-link {{ request('category') == $category->id ? 'active' : '' }}"
+                                <a class="nav-link {{ (string) request('category') === (string) $category->id ? 'active' : '' }}"
                                 href="{{ route('posts.index', ['category' => $category->id]) }}">
                                     <i class="fa-solid fa-newspaper"></i> {{ $category->name }}
                                 </a>
                             </li>
                         @endforeach
+                    </ul>
                 </div>
-                <div class="pb-2">
+                <div class="pb-2 d-flex align-items-center gap-3">
                     @auth
+                        @if (auth()->user()?->isAdmin())
+                            <div class="dropdown d-inline-block">
+                                <a class="dropdown-toggle text-decoration-none" href="#" data-bs-toggle="dropdown"
+                                   style="background: linear-gradient(135deg, #dc3545, #ff6b6b);
+                                          color: #fff;
+                                          font-size: 0.85rem;
+                                          font-weight: 700;
+                                          border-radius: 999px;
+                                          padding: 4px 14px;
+                                          box-shadow: 0 2px 8px rgba(220, 53, 69, 0.45);">
+                                    <i class="fa-solid fa-shield-halved"></i> Quản trị
+                                </a>
+
+                                <ul class="dropdown-menu dropdown-menu-end"
+                                    style="border: 2px solid #dc3545;
+                                           border-radius: 12px;
+                                           padding: 6px;
+                                           box-shadow: 0 8px 24px rgba(220, 53, 69, 0.25);">
+                                    <li>
+                                        <a class="dropdown-item" href="{{ route('admin.posts.index') }}"
+                                           style="font-weight: 600; color: #b02a37; border-radius: 8px;"
+                                           onmouseover="this.style.background='#dc3545'; this.style.color='#fff';"
+                                           onmouseout="this.style.background=''; this.style.color='#b02a37';">
+                                            <i class="fa-solid fa-file-lines"></i> Quản lý bài viết
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="{{ route('admin.users.index') }}"
+                                           style="font-weight: 600; color: #b02a37; border-radius: 8px;"
+                                           onmouseover="this.style.background='#dc3545'; this.style.color='#fff';"
+                                           onmouseout="this.style.background=''; this.style.color='#b02a37';">
+                                            <i class="fa-solid fa-users"></i> Quản lý người dùng
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        @endif
                         <span class="text-white" style="font-size: 0.9rem;">
                             <i class="fa-solid fa-user"></i> {{ auth()->user()->name }}
                         </span>
-                        <form method="POST" action="{{ url('/logout') }}" class="d-inline ms-3">
+                        <form method="POST" action="{{ route('logout') }}" class="d-inline m-0">
                             @csrf
                             <button type="submit" class="btn btn-link p-0 text-white text-decoration-none" style="font-size: 0.9rem;">
                                 <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
                             </button>
                         </form>
                     @else
-                        <a href="{{ url('/login') }}" class="text-white text-decoration-none me-3" style="font-size: 0.9rem;">
+                        <a href="{{ route('login') }}" class="text-white text-decoration-none" style="font-size: 0.9rem;">
                             <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập
                         </a>
-                        <a href="{{ url('/register') }}" class="text-white text-decoration-none" style="font-size: 0.9rem;">
+                        <a href="{{ route('register') }}" class="text-white text-decoration-none" style="font-size: 0.9rem;">
                             <i class="fa-solid fa-lock"></i> Đăng ký
                         </a>
                     @endauth
                 </div>
             </div>
         </div>
-        @if (auth()->user()?->isAdmin())
-    <div class="dropdown d-inline-block me-3">
-        <a class="dropdown-toggle text-decoration-none" href="#" data-bs-toggle="dropdown"
-           style="background: linear-gradient(135deg, #dc3545, #ff6b6b);
-                  color: #fff;
-                  font-size: 0.85rem;
-                  font-weight: 700;
-                  border-radius: 999px;
-                  padding: 4px 14px;
-                  box-shadow: 0 2px 8px rgba(220, 53, 69, 0.45);">
-            <i class="fa-solid fa-shield-halved"></i> Quản trị
-        </a>
-
-        <ul class="dropdown-menu dropdown-menu-end"
-            style="border: 2px solid #dc3545;
-                   border-radius: 12px;
-                   padding: 6px;
-                   box-shadow: 0 8px 24px rgba(220, 53, 69, 0.25);">
-            <li>
-                <a class="dropdown-item" href="{{ url('/admin/posts') }}"
-                   style="font-weight: 600; color: #b02a37; border-radius: 8px;"
-                   onmouseover="this.style.background='#dc3545'; this.style.color='#fff';"
-                   onmouseout="this.style.background=''; this.style.color='#b02a37';">
-                    <i class="fa-solid fa-file-lines"></i> Quản lý bài viết
-                </a>
-            </li>
-            <li>
-                <a class="dropdown-item" href="{{ url('/admin/users') }}"
-                   style="font-weight: 600; color: #b02a37; border-radius: 8px;"
-                   onmouseover="this.style.background='#dc3545'; this.style.color='#fff';"
-                   onmouseout="this.style.background=''; this.style.color='#b02a37';">
-                    <i class="fa-solid fa-users"></i> Quản lý người dùng
-                </a>
-            </li>
-        </ul>
-    </div>
-@endif
     </header>
     <!-- Sub Navigation -->
     <div class="sub-nav mb-3">

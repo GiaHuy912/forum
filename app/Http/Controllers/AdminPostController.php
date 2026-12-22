@@ -9,7 +9,7 @@ class AdminPostController extends Controller
 {
     public function index()
     {
-        $posts = Post::with('user')
+        $posts = Post::with(['user', 'category'])
             ->latest()
             ->paginate(10);
 
@@ -22,7 +22,7 @@ class AdminPostController extends Controller
 
         $post->delete();
 
-        return redirect()->to('/admin/posts')
+        return redirect()->route('admin.posts.index')
             ->with('success', 'Đã xóa bài viết.');
     }
 }

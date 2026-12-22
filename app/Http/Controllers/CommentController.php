@@ -20,17 +20,18 @@ class CommentController extends Controller
             'content.required' => 'Nội dung bình luận không được để trống.',
             'content.min' => 'Bình luận phải có ít nhất :min ký tự.',
             'content.max' => 'Bình luận không được vượt quá :max ký tự.',
+            'parent_id.exists' => 'Bình luận gốc không tồn tại.',
         ]);
 
         if (!empty($validated['parent_id'])) {
             $parentComment = Comment::find($validated['parent_id']);
-            if (!$parentComment || $parentComment->post_id !== $post->id) {
+            if (!$parentComment || (int) $parentComment->post_id !== (int) $post->id) {
                 abort(403, 'Bình luận gốc không hợp lệ.');
             }
         }
 
         $post->comments()->create([
-            'user_id' => auth()->id(),
+            'user_id' => Auth::id(),
             'parent_id' => $validated['parent_id'] ?? null,
             'content' => $validated['content'],
         ]);

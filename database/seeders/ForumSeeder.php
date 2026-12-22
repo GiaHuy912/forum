@@ -31,10 +31,13 @@ class ForumSeeder extends Seeder
 
         $users = [];
         foreach ($userData as [$name, $email, $role]) {
-            $users[] = User::updateOrCreate(
-                ['email' => $email],
-                ['name' => $name, 'password' => 'password123', 'role' => $role]
-            );
+            $user = User::firstOrNew(['email' => $email]);
+            $user->forceFill([
+                'name' => $name,
+                'password' => 'password123',
+                'role' => $role,
+            ])->save();
+            $users[] = $user;
         }
         $userIds = collect($users)->pluck('id')->all();
 

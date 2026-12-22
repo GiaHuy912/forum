@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
+use App\Models\Category;
+use Carbon\Carbon;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,6 +24,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
-        \Carbon\Carbon::setLocale('vi');
+        Carbon::setLocale('vi');
+
+        View::composer(['layouts.app', 'posts._form'], function ($view) {
+            $view->with('navCategories', Category::orderBy('id')->get());
+        });
     }
 }
