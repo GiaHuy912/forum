@@ -140,6 +140,7 @@
         }
     </style>
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    @stack('styles')
 </head>
 <body>
 
@@ -205,7 +206,7 @@
                                            style="font-weight: 600; color: #b02a37; border-radius: 8px;"
                                            onmouseover="this.style.background='#dc3545'; this.style.color='#fff';"
                                            onmouseout="this.style.background=''; this.style.color='#b02a37';">
-                                            <i class="fa-solid fa-folder-tree"></i> Chuyên mục (post_count)
+                                            <i class="fa-solid fa-folder-tree"></i> Quản lý chuyên mục
                                         </a>
                                     </li>
                                     <li>

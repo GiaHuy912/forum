@@ -34,8 +34,14 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
+        if ($this->getConnection()->getDriverName() === 'sqlsrv') {
+            return (bool) $this->is_active && $this->getConnection()->table('roles')
+                ->where('id', $this->role_id)->where('name', 'admin')->exists();
+        }
+
         return $this->role === 'admin';
     }
+
     /**
      * Get the attributes that should be cast.
      *
@@ -48,6 +54,4 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-
-    
 }
