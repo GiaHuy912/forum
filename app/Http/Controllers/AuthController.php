@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
@@ -42,11 +43,17 @@ class AuthController extends Controller
         // Tạo user. Chỉ lấy đúng 3 trường đã validate, KHÔNG lấy role từ form,
         // nên người dùng không thể tự gửi role=admin. Cột role tự mặc định 'user'.
         // Hash::make: băm mật khẩu một chiều, không bao giờ lưu mật khẩu thô.
-        $user = User::create([
+        $attributes = [
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
-        ]);
+        ];
+
+        if (DB::getDriverName() === 'sqlsrv') {
+            $attributes['role_id'] = (int) (DB::table('roles')->where('name', 'member')->value('id') ?? 3);
+        }
+
+        $user = User::create($attributes);
 
         // Đăng nhập luôn cho user vừa tạo (lưu id user vào session)
         Auth::login($user);

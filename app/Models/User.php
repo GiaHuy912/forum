@@ -8,8 +8,9 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 
-#[Fillable(['name', 'email', 'password', 'reputation'])]
+#[Fillable(['name', 'email', 'password', 'role_id', 'reputation'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -30,6 +31,19 @@ class User extends Authenticatable
     public function comments()
     {
         return $this->hasMany(Comment::class);
+    }
+
+    public function getRoleAttribute(?string $value): string
+    {
+        if ($value !== null) {
+            return $value;
+        }
+
+        if (isset($this->attributes['role_id']) && $this->attributes['role_id'] !== null) {
+            return (string) (DB::table('roles')->where('id', $this->attributes['role_id'])->value('name') ?? 'member');
+        }
+
+        return 'member';
     }
 
     public function isAdmin(): bool

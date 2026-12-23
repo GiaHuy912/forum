@@ -7,7 +7,7 @@
           trigger tự đồng bộ post_count ngay khi seed; file này cũng cập nhật
           lại post_count & comment_count để an toàn dù chạy theo thứ tự nào).
    Mật khẩu mẫu (bcrypt hash của "password123"):
-          $2y$12$e0MYzXyjpJS7Pd0RVvHwHeF6yG6tB9q6G6wU9Z6M5qW3zV1p5V8zK
+          $2y$12$UauAglo6ThzaXabKss0yb.Gdh52GCsFTM7SZsEBxR1hH5hSbk9OpS
    ===================================================================== */
 
 USE ForumHQT;
@@ -75,14 +75,14 @@ DECLARE @modRoleId   INT = (SELECT id FROM dbo.roles WHERE name = N'moderator');
 DECLARE @memRoleId   INT = (SELECT id FROM dbo.roles WHERE name = N'member');
 
 INSERT INTO dbo.users (role_id, name, email, password, reputation) VALUES
-    (@adminRoleId, N'Quản trị viên',   N'admin@test.com', N'$2y$12$e0MYzXyjpJS7Pd0RVvHwHeF6yG6tB9q6G6wU9Z6M5qW3zV1p5V8zK', 100),
-    (@modRoleId,   N'Nguyễn Minh Huy', N'huy@test.com',   N'$2y$12$e0MYzXyjpJS7Pd0RVvHwHeF6yG6tB9q6G6wU9Z6M5qW3zV1p5V8zK', 65),
-    (@memRoleId,   N'Trần Thu Hà',     N'ha@test.com',    N'$2y$12$e0MYzXyjpJS7Pd0RVvHwHeF6yG6tB9q6G6wU9Z6M5qW3zV1p5V8zK', 45),
-    (@memRoleId,   N'Lê Quốc Bảo',     N'bao@test.com',   N'$2y$12$e0MYzXyjpJS7Pd0RVvHwHeF6yG6tB9q6G6wU9Z6M5qW3zV1p5V8zK', 40),
-    (@memRoleId,   N'Phạm Ngọc Anh',   N'anh@test.com',   N'$2y$12$e0MYzXyjpJS7Pd0RVvHwHeF6yG6tB9q6G6wU9Z6M5qW3zV1p5V8zK', 38),
-    (@memRoleId,   N'Vũ Đức Thắng',    N'thang@test.com', N'$2y$12$e0MYzXyjpJS7Pd0RVvHwHeF6yG6tB9q6G6wU9Z6M5qW3zV1p5V8zK', 30),
-    (@memRoleId,   N'Đỗ Khánh Linh',   N'linh@test.com',  N'$2y$12$e0MYzXyjpJS7Pd0RVvHwHeF6yG6tB9q6G6wU9Z6M5qW3zV1p5V8zK', 28),
-    (@memRoleId,   N'Hoàng Gia Khang', N'khang@test.com', N'$2y$12$e0MYzXyjpJS7Pd0RVvHwHeF6yG6tB9q6G6wU9Z6M5qW3zV1p5V8zK', 25);
+    (@adminRoleId, N'Quản trị viên',   N'admin@test.com', N'$2y$12$UauAglo6ThzaXabKss0yb.Gdh52GCsFTM7SZsEBxR1hH5hSbk9OpS', 100),
+    (@modRoleId,   N'Nguyễn Minh Huy', N'huy@test.com',   N'$2y$12$UauAglo6ThzaXabKss0yb.Gdh52GCsFTM7SZsEBxR1hH5hSbk9OpS', 65),
+    (@memRoleId,   N'Trần Thu Hà',     N'ha@test.com',    N'$2y$12$UauAglo6ThzaXabKss0yb.Gdh52GCsFTM7SZsEBxR1hH5hSbk9OpS', 45),
+    (@memRoleId,   N'Lê Quốc Bảo',     N'bao@test.com',   N'$2y$12$UauAglo6ThzaXabKss0yb.Gdh52GCsFTM7SZsEBxR1hH5hSbk9OpS', 40),
+    (@memRoleId,   N'Phạm Ngọc Anh',   N'anh@test.com',   N'$2y$12$UauAglo6ThzaXabKss0yb.Gdh52GCsFTM7SZsEBxR1hH5hSbk9OpS', 38),
+    (@memRoleId,   N'Vũ Đức Thắng',    N'thang@test.com', N'$2y$12$UauAglo6ThzaXabKss0yb.Gdh52GCsFTM7SZsEBxR1hH5hSbk9OpS', 30),
+    (@memRoleId,   N'Đỗ Khánh Linh',   N'linh@test.com',  N'$2y$12$UauAglo6ThzaXabKss0yb.Gdh52GCsFTM7SZsEBxR1hH5hSbk9OpS', 28),
+    (@memRoleId,   N'Hoàng Gia Khang', N'khang@test.com', N'$2y$12$UauAglo6ThzaXabKss0yb.Gdh52GCsFTM7SZsEBxR1hH5hSbk9OpS', 25);
 GO
 
 -- 5. CATEGORIES (5 chuyên mục khớp với ForumSeeder.php)
@@ -165,12 +165,27 @@ GO
 -- 7. COMMENTS (có cả bình luận cha và reply lồng nhau)
 DECLARE @p1 INT = (SELECT MIN(id) FROM dbo.posts);
 DECLARE @p2 INT = @p1 + 1;
+DECLARE @p3 INT = @p1 + 2;
+DECLARE @p4 INT = @p1 + 3;
+DECLARE @p5 INT = @p1 + 4;
+DECLARE @p6 INT = @p1 + 5;
 DECLARE @p8 INT = @p1 + 7;
+DECLARE @p9 INT = @p1 + 8;
+DECLARE @p10 INT = @p1 + 9;
+DECLARE @p11 INT = @p1 + 10;
+DECLARE @p12 INT = @p1 + 11;
+DECLARE @p13 INT = @p1 + 12;
+DECLARE @p14 INT = @p1 + 13;
+DECLARE @p15 INT = @p1 + 14;
 
+DECLARE @u1 INT = (SELECT id FROM dbo.users WHERE email = N'admin@test.com');
 DECLARE @u2 INT = (SELECT id FROM dbo.users WHERE email = N'huy@test.com');
 DECLARE @u3 INT = (SELECT id FROM dbo.users WHERE email = N'ha@test.com');
 DECLARE @u4 INT = (SELECT id FROM dbo.users WHERE email = N'bao@test.com');
 DECLARE @u5 INT = (SELECT id FROM dbo.users WHERE email = N'anh@test.com');
+DECLARE @u6 INT = (SELECT id FROM dbo.users WHERE email = N'thang@test.com');
+DECLARE @u7 INT = (SELECT id FROM dbo.users WHERE email = N'linh@test.com');
+DECLARE @u8 INT = (SELECT id FROM dbo.users WHERE email = N'khang@test.com');
 
 INSERT INTO dbo.comments (post_id, user_id, parent_id, content) VALUES
     (@p1, @u3, NULL, N'Cảm ơn bạn, mình áp dụng cách làm đề đúng giờ thấy cải thiện điểm rõ.'),
@@ -182,6 +197,32 @@ INSERT INTO dbo.comments (post_id, user_id, parent_id, content) VALUES
     (@p2, @u5, NULL, N'Nhớ thêm ví dụ minh họa ROLLBACK khi demo Transaction nha.'),
     (@p2, @u2, NULL, N'Đúng rồi, dùng UPDLOCK/HOLDLOCK tránh xung đột đồng thời luôn.'),
     (@p8, @u4, NULL, N'Bài viết về OFFSET/FETCH rất đúng thứ nhóm mình đang cần cho SP tìm kiếm.');
+
+-- Bình luận bổ sung cho các bài active còn lại (trừ bài #7 đang locked)
+INSERT INTO dbo.comments (post_id, user_id, parent_id, content) VALUES
+    (@p3, @u6, NULL, N'Mình có bộ đề Giải tích 1 từ 2022-2025 kèm lời giải tay, bạn inbox mình gửi nhé.'),
+    (@p3, @u7, NULL, N'Cho mình xin ké với ạ, phần tích phân suy rộng mình vẫn hay nhầm.'),
+
+    (@p4, @u2, NULL, N'Với môn lập trình mình dùng 50/10 thay vì 25/5, đỡ bị ngắt mạch suy nghĩ hơn nhiều.'),
+    (@p4, @u3, NULL, N'Còn học lý thuyết cần nhớ nhanh thì 25/5 vẫn là chân ái.'),
+
+    (@p5, @u8, NULL, N'Khu B gần giảng đường nhất rồi, mỗi tội giờ cao điểm hơi đông.'),
+
+    (@p6, @u5, NULL, N'Tự nấu ăn với mua đồ theo tuần tiết kiệm được gần 600k/tháng đó bạn.'),
+
+    (@p9, @u3, NULL, N'Nhóm mình quy ước mỗi PR phải có ít nhất 1 bạn review trước khi merge vào main.'),
+    (@p10, @u4, NULL, N'Ví dụ đồng bộ post_count rất hợp dùng AFTER TRIGGER, còn INSTEAD OF hợp chặn xóa cứng.');
+
+INSERT INTO dbo.comments (post_id, user_id, parent_id, content) VALUES
+    (@p11, @u2, NULL, N'Nên đưa link GitHub có README rõ ràng và ảnh chụp giao diện dự án.'),
+    (@p12, @u7, NULL, N'Đợt mình phỏng vấn còn bị hỏi thêm sự khác nhau giữa DELETE và TRUNCATE.'),
+    (@p13, @u6, NULL, N'Cảm ơn admin đã thông báo, mình sẽ in sẵn 5 bản CV mang đi.'),
+    (@p14, @u5, NULL, N'Splendor chơi siêu cuốn, nhóm mình đánh suốt không chán.'),
+    (@p15, @u3, NULL, N'Quán cuối ngõ gần thư viện yên tĩnh, wifi mạnh mà giá nước ổn áp lắm.');
+DECLARE @parentCmt15 INT = SCOPE_IDENTITY();
+
+INSERT INTO dbo.comments (post_id, user_id, parent_id, content) VALUES
+    (@p15, @u8, @parentCmt15, N'Chuẩn luôn, tối qua mình ngồi chạy deadline ở đó tới 22h.');
 GO
 
 -- 8. REPORTS
